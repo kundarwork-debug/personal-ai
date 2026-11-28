@@ -18,15 +18,6 @@ const initialNotes = [
   { id: 1, text: "NOVA is my private space for ideas, plans and things worth remembering.", date: "Pinned note" }
 ];
 
-function Mascot({ onClick }) {
-  return (
-    <button className="mascot" onClick={onClick} aria-label="Talk to NOVA">
-      <span className="mascot-image" />
-      <span className="mascot-ping" />
-    </button>
-  );
-}
-
 function EmptyState({ icon: Icon, title, detail }) {
   return (
     <div className="empty-state">
@@ -50,7 +41,6 @@ export default function App() {
   });
   const [mobileNav, setMobileNav] = useState(false);
   const [toast, setToast] = useState("");
-  const [greeting, setGreeting] = useState("Hey! I'm NOVA. Your ideas have a home here.");
 
   const dateLabel = useMemo(
     () => new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long" }).format(new Date()),
@@ -174,7 +164,6 @@ export default function App() {
         <footer className="app-footer"><span><span className="footer-spark">✳</span> NOVA <i>·</i> Your personal space</span><span>Built to make everyday life a little lighter.</span></footer>
       </main>
 
-      <div className="mascot-dock"><div className="mascot-message">{greeting}</div><Mascot onClick={() => setGreeting("I'm here. Let's make a little progress together.")} /></div>
       {toast && <div className="toast"><Check size={15} />{toast}</div>}
     </div>
   );
