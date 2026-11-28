@@ -1,9 +1,8 @@
 import { useMemo, useRef, useState } from "react";
 import {
   Activity, ArrowUpRight, Bell, CalendarDays, Check, ChevronRight,
-  Clock3, Home, Lightbulb, ListTodo, Menu, MessageSquareText, Plus,
-  Search, Settings2, Sparkles, StickyNote, Target, Trash2, X, Brain,
-  Command, PanelLeftClose, Pin, ArrowUpRight as ExternalLink
+  Home, ListTodo, Menu, MessageSquareText, Plus, Search, Settings,
+  Sparkles, StickyNote, Target, Trash2, X, Brain, Command
 } from "lucide-react";
 
 const STORAGE_KEY = "nova.notes.v1";
@@ -130,6 +129,7 @@ export default function App() {
         </nav>
 
         <div className="sidebar-bottom">
+          <button className={`nav-item settings-nav ${active === "settings" ? "active" : ""}`} onClick={() => selectSection("settings")}><Settings size={17} strokeWidth={1.8} /><span>Settings</span></button>
           <div className="private-card">
             <span className="private-icon"><Target size={16} /></span>
             <b>A space of your own</b>
