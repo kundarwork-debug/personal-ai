@@ -42,7 +42,7 @@ function json(data, status = 200, extraHeaders = {}) {
 async function getSupabaseUser(accessToken, env) {
   if (!isAuthConfigured(env) || !accessToken) return null;
   try {
-    const response = await fetch(`${env.SUPABASE_URL.replace(/\\/$/, "")}/auth/v1/user`, {
+    const response = await fetch(`${env.SUPABASE_URL.replace(/\/$/, "")}/auth/v1/user`, {
       headers: {
         apikey: env.SUPABASE_ANON_KEY,
         Authorization: `Bearer ${accessToken}`
@@ -71,7 +71,7 @@ async function authorize(request, env) {
   if (!refreshToken) return null;
 
   try {
-    const response = await fetch(`${env.SUPABASE_URL.replace(/\\/$/, "")}/auth/v1/token?grant_type=refresh_token`, {
+    const response = await fetch(`${env.SUPABASE_URL.replace(/\/$/, "")}/auth/v1/token?grant_type=refresh_token`, {
       method: "POST",
       headers: {
         apikey: env.SUPABASE_ANON_KEY,
