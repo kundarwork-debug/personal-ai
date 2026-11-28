@@ -11,15 +11,20 @@ NOVA is a private personal assistant workspace.
 
 ## Local development
 ```bash
+cp .dev.vars.example .dev.vars
+# Edit .dev.vars with your local Supabase values and allowed email(s)
 npm install
 npm run dev
 ```
 
-## Production build
+## Tests and production build
 ```bash
+npm test
 npm run build
 npm run preview
 ```
+
+GitHub Actions runs the access-gate tests and production build for pushes to `main`, feature branches, and pull requests.
 
 ## Private deployment and access control
 
