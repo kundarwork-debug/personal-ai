@@ -1,7 +1,19 @@
-const ALLOWED_EMAILS = new Set([
-  "kundar701@gmail.com",
-  "kundar.work@gmail.com"
-]);
+function getAllowedEmails(env) {
+  return new Set(
+    String(env.NOVA_ALLOWED_EMAILS || "")
+      .split(",")
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean)
+  );
+}
+
+function isAuthConfigured(env) {
+  return Boolean(
+    env.SUPABASE_URL &&
+    env.SUPABASE_ANON_KEY &&
+    getAllowedEmails(env).size > 0
+  );
+}
 
 const ACCESS_COOKIE = "nova_at";
 const REFRESH_COOKIE = "nova_rt";
@@ -28,9 +40,9 @@ function json(data, status = 200, extraHeaders = {}) {
 }
 
 async function getSupabaseUser(accessToken, env) {
-  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !accessToken) return null;
+  if (!isAuthConfigured(env) || !accessToken) return null;
   try {
-    const response = await fetch(`${env.SUPABASE_URL.replace(/\/$/, "")}/auth/v1/user`, {
+    const response = await fetch(`${env.SUPABASE_URL.replace(/\\/$/, "")}/auth/v1/user`, {
       headers: {
         apikey: env.SUPABASE_ANON_KEY,
         Authorization: `Bearer ${accessToken}`
@@ -39,13 +51,15 @@ async function getSupabaseUser(accessToken, env) {
     if (!response.ok) return null;
     const user = await response.json();
     const email = String(user.email || "").trim().toLowerCase();
-    return ALLOWED_EMAILS.has(email) ? user : null;
+    return getAllowedEmails(env).has(email) ? user : null;
   } catch {
     return null;
   }
 }
 
 async function authorize(request, env) {
+  if (!isAuthConfigured(env)) return null;
+
   const accessToken = readCookie(request, ACCESS_COOKIE);
   const refreshToken = readCookie(request, REFRESH_COOKIE);
 
@@ -54,10 +68,10 @@ async function authorize(request, env) {
     if (user) return { user, cookies: [] };
   }
 
-  if (!refreshToken || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return null;
+  if (!refreshToken) return null;
 
   try {
-    const response = await fetch(`${env.SUPABASE_URL.replace(/\/$/, "")}/auth/v1/token?grant_type=refresh_token`, {
+    const response = await fetch(`${env.SUPABASE_URL.replace(/\\/$/, "")}/auth/v1/token?grant_type=refresh_token`, {
       method: "POST",
       headers: {
         apikey: env.SUPABASE_ANON_KEY,
@@ -82,8 +96,8 @@ async function authorize(request, env) {
 }
 
 async function loginPage(env, request) {
-  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
-    return new Response("NOVA sign-in is not configured yet. Add SUPABASE_URL and SUPABASE_ANON_KEY to the Worker variables.", {
+  if (!isAuthConfigured(env)) {
+    return new Response("NOVA sign-in is not configured yet. Add SUPABASE_URL, SUPABASE_ANON_KEY, and NOVA_ALLOWED_EMAILS to the Cloudflare Worker variables.", {
       status: 503,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
     });
@@ -117,11 +131,11 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/health") {
-      return json({ ok: true, authConfigured: Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY) });
+      return json({ ok: true, authConfigured: isAuthConfigured(env) });
     }
 
     if (url.pathname === "/auth/session" && request.method === "POST") {
-      if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json({ error: "Authentication is not configured." }, 503);
+      if (!isAuthConfigured(env)) return json({ error: "Authentication is not configured." }, 503);
       let body;
       try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
       const user = await getSupabaseUser(body.access_token, env);
