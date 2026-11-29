@@ -63,7 +63,7 @@
 <rect x="72" y="355" width="66" height="4" rx="2" fill="url(#red)"/>
 <text x="72" y="405" fill="#d6dfeb" font-family="DM Sans,Arial,sans-serif" font-size="22" font-weight="400">Everything your team needs to work smarter,</text>
 <text x="72" y="438" fill="#d6dfeb" font-family="DM Sans,Arial,sans-serif" font-size="22" font-weight="400">stay connected, and get more done.</text>
-<text x="72" y="480" fill="#aebdd0" font-family="Manrope,Arial,sans-serif" font-size="18" font-weight="600" letter-spacing="1.4">- by <tspan fill="#ffffff" font-weight="800">Prasad</tspan> for APML</text>
+<text x="72" y="472" fill="#aebdd0" font-family="Manrope,Arial,sans-serif" font-size="18" font-weight="600" letter-spacing="1.4">- by <tspan fill="#ffffff" font-weight="800">Prasad</tspan> for APML</text>
 <path d="M72 563H1128" stroke="#e2e8f0" stroke-opacity=".13"/>
 <text x="72" y="594" fill="#8496ad" font-family="DM Sans,Arial,sans-serif" font-size="13" letter-spacing="2">CONNECTED WORKSPACE  •  APML PORTAL</text>
 </svg>
